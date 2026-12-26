@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>MekoTrace | ContextCon Shared-Memory &amp; Auditability Lab</title>
+  <meta name="description" content="Interactive 20-scenario token efficiency benchmark, SHA-256 hash-chained decision trace explorer, and live policy-conflict sandbox built for ContextCon (Meko by YugabyteDB).">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none'%3E%3Crect x='2' y='2' width='20' height='20' rx='5' fill='%230b1017' stroke='%232ee6a6' stroke-width='2'/%3E%3Cpath d='M7 16V8L12 12.5L17 8V16' stroke='%232ee6a6' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none">
+            <rect x="2" y="2" width="20" height="20" rx="5" stroke="currentColor" stroke-width="2"></rect>
+            <path d="M7 16V8L12 12.5L17 8V16" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+          </svg>
+        </span>
+        <div>
+          <p class="brand-name">MekoTrace</p>
+          <p class="brand-sub">ContextCon Challenges 07 &amp; 08 &middot; Meko by YugabyteDB</p>
+        </div>
+      </div>
+      <div class="header-meta">
+        <span id="global-chain-badge" class="badge badge-verified" role="status" aria-live="polite">
+          SHA-256 Chain: Verifying...
+        </span>
+        <a class="header-link" href="https://github.com/baijl9924/contextcon-meko-memory" rel="noopener">GitHub Repo</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main-content" class="container" tabindex="-1">
+    <section class="hero" aria-labelledby="page-title">
+      <div class="hero-copy">
+        <h1 id="page-title">Shared-Memory IncidentOps with Verifiable Decision Traces</h1>
+        <p class="lead">
+          Three cooperating agents (<code>TriageAgent</code>, <code>InvestigatorAgent</code>, <code>ResolverAgent</code>)
+          replace raw transcript replay with typed Meko-compatible datapack namespaces, budgeted BM25 retrieval,
+          contradiction gates, and an append-only SHA-256 hash-chained audit ledger.
+        </p>
+      </div>
+      <div class="hero-scenario-picker">
+        <label for="scenario-select">Active Incident Scenario</label>
+        <select id="scenario-select" aria-describedby="scenario-picker-hint"></select>
+        <p id="scenario-picker-hint" class="field-hint">Switch any of the 20 measured runs to update replay, step tokens, and ledger.</p>
+      </div>
+    </section>
+
+    <section class="kpi-grid" aria-label="Aggregate 20-scenario benchmark metrics">
+      <article class="kpi-card">
+        <p class="kpi-label">Input Tokens Saved</p>
+        <p class="kpi-value accent-emerald" id="kpi-saved-pct">--</p>
+        <p class="kpi-detail" id="kpi-saved-detail">vs Full Transcript Replay</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Token Reduction Factor</p>
+        <p class="kpi-value accent-cyan" id="kpi-factor">--</p>
+        <p class="kpi-detail" id="kpi-factor-detail">20 enterprise incident runs</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Policy &amp; Fact Recall</p>
+        <p class="kpi-value accent-emerald" id="kpi-recall">--</p>
+        <p class="kpi-detail" id="kpi-recall-detail">vs Sliding Window baseline</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Contradictions Caught</p>
+        <p class="kpi-value accent-violet" id="kpi-conflicts">--</p>
+        <p class="kpi-detail" id="kpi-conflicts-detail">Superseded &amp; lower-authority</p>
+      </article>
+      <article class="kpi-card">
+        <p class="kpi-label">Audit Chain Integrity</p>
+        <p class="kpi-value accent-emerald" id="kpi-chain">--</p>
+        <p class="kpi-detail" id="kpi-chain-detail">Browser SHA-256 re-verified</p>
+      </article>
+    </section>
+
+    <div class="tabs-shell">
+      <div class="tablist" role="tablist" aria-label="MekoTrace views">
+        <button type="button" role="tab" id="tab-replay" aria-selected="true" data-panel="panel-replay">Scenario Replay</button>
+        <button type="button" role="tab" id="tab-ledger" aria-selected="false" data-panel="panel-ledger" tabindex="-1">Audit Ledger &amp; Tamper Lab</button>
+        <button type="button" role="tab" id="tab-sandbox" aria-selected="false" data-panel="panel-sandbox" tabindex="-1">Conflict Sandbox</button>
+        <button type="button" role="tab" id="tab-bench" aria-selected="false" data-panel="panel-bench" tabindex="-1">20-Run Benchmark</button>
+      </div>
+
+      <!-- TAB 1: SCENARIO REPLAY -->
+      <div id="panel-replay" role="tabpanel" aria-labelledby="tab-replay" tabindex="0">
+        <div class="panel-body">
+          <div class="explain-banner" aria-labelledby="explain-heading">
+            <div class="explain-head">
+              <h2 id="explain-heading">2-Minute Decision Explanation</h2>
+              <span id="scenario-badges" class="chip-row"></span>
+            </div>
+            <p id="scenario-prompt" class="scenario-prompt"></p>
+            <p id="plain-explanation" class="plain-explanation"></p>
+          </div>
+
+          <div class="compare-grid" id="mode-compare-grid" aria-label="Strategy comparison for selected scenario"></div>
+
+          <div class="charts-row">
+            <section class="card chart-card" aria-labelledby="step-chart-title">
+              <h3 id="step-chart-title">Per-Agent Input Token Breakdown</h3>
+              <p class="card-hint">Tokens sent at each hop for the active scenario across all 3 context strategies.</p>
+              <div id="step-token-chart" class="svg-host"></div>
+            </section>
+            <section class="card chart-card" aria-labelledby="scaling-chart-title">
+              <h3 id="scaling-chart-title">Multi-Agent Scaling (3 &rarr; 5 &rarr; 8 Hops)</h3>
+              <p class="card-hint">Average input tokens across representative scenarios as pipeline depth expands.</p>
+              <div id="scaling-chart" class="svg-host"></div>
+            </section>
+          </div>
+
+          <section class="card" aria-labelledby="timeline-title">
+            <h3 id="timeline-title">Agent Handoff Timeline (Meko Shared Memory)</h3>
+            <p class="card-hint">Exact retrieved memories, rejected noisy chunks, handoff payloads, and token counts per step.</p>
+            <ol id="agent-timeline" class="timeline-list"></ol>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 2: AUDIT LEDGER & TAMPER LAB -->
+      <div id="panel-ledger" role="tabpanel" aria-labelledby="tab-ledger" hidden="until-found">
+        <div class="panel-body">
+          <section class="card ledger-controls-card" aria-labelledby="ledger-title">
+            <div class="ledger-head">
+              <div>
+                <h2 id="ledger-title">SHA-256 Hash-Chained Provenance Ledger</h2>
+                <p class="card-hint">Every write, read, conflict check, promotion, and trace artifact is chained via canonical SHA-256. Tamper with any entry to watch downstream verification fail immediately.</p>
+              </div>
+              <div class="btn-group">
+                <button type="button" id="btn-verify-chain" class="btn btn-primary">Verify SHA-256 Chain</button>
+                <button type="button" id="btn-tamper-entry" class="btn btn-danger">Simulate Tamper (#3)</button>
+                <button type="button" id="btn-restore-ledger" class="btn btn-secondary">Restore Ledger</button>
+              </div>
+            </div>
+            <div id="ledger-verify-banner" class="verify-banner verify-ok" role="status" aria-live="polite"></div>
+            <div class="filter-bar">
+              <label for="ledger-action-filter">Filter action</label>
+              <select id="ledger-action-filter">
+                <option value="all">All actions</option>
+                <option value="memory_add">memory_add</option>
+                <option value="memory_supersede">memory_supersede</option>
+                <option value="context_search">context_search</option>
+                <option value="conflict_detected">conflict_detected</option>
+                <option value="memory_promote">memory_promote</option>
+                <option value="artifact_put">artifact_put</option>
+              </select>
+              <span id="ledger-count-label" class="muted mono"></span>
+            </div>
+          </section>
+
+          <div id="ledger-entries" class="ledger-list" aria-label="Audit ledger entries"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: CONFLICT INJECTION SANDBOX -->
+      <div id="panel-sandbox" role="tabpanel" aria-labelledby="tab-sandbox" hidden="until-found">
+        <div class="panel-body">
+          <section class="card" aria-labelledby="sandbox-title">
+            <h2 id="sandbox-title">Live Policy &amp; Fact Conflict Sandbox</h2>
+            <p class="card-hint">Inject a conflicting memory claim into the active scenario's datapack and execute the 3-agent resolution gate live in your browser. Conflicts are quarantined and appended to a real SHA-256 hash chain.</p>
+
+            <div class="preset-row" role="group" aria-label="Conflict presets">
+              <button type="button" class="btn btn-chip" data-preset="scenario">Scenario Default Override</button>
+              <button type="button" class="btn btn-chip" data-preset="low-auth">Low-Auth Residency Bypass</button>
+              <button type="button" class="btn btn-chip" data-preset="high-auth">Authorized Security Override (Auth 5)</button>
+            </div>
+
+            <form id="sandbox-form" class="sandbox-form">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label for="sb-key">Target Policy / Fact Key</label>
+                  <input id="sb-key" name="key" type="text" required>
+                </div>
+                <div class="form-field">
+                  <label for="sb-namespace">Namespace</label>
+                  <select id="sb-namespace" name="namespace">
+                    <option value="policies">policies</option>
+                    <option value="facts">facts</option>
+                    <option value="decisions">decisions</option>
+                    <option value="episodes">episodes</option>
+                  </select>
+                </div>
+                <div class="form-field">
+                  <label for="sb-authority">Authority Level (1=low, 5=governance)</label>
+                  <input id="sb-authority" name="authority" type="number" min="1" max="5" value="1" required>
+                </div>
+                <div class="form-field">
+                  <label for="sb-agent">Injecting Agent ID</label>
+                  <input id="sb-agent" name="agent_id" type="text" value="external_override_agent" required>
+                </div>
+              </div>
+              <div class="form-field">
+                <label for="sb-content">Conflicting Claim Content</label>
+                <textarea id="sb-content" name="content" rows="2" required></textarea>
+              </div>
+              <div class="form-actions">
+                <button type="submit" class="btn btn-primary">Run Live 3-Agent Pipeline</button>
+                <button type="button" id="btn-sandbox-reset" class="btn btn-secondary">Reset Sandbox</button>
+              </div>
+            </form>
+
+            <div id="sandbox-output" class="sandbox-output" aria-live="polite"></div>
+          </section>
+        </div>
+      </div>
+
+      <!-- TAB 4: 20-SCENARIO BENCHMARK -->
+      <div id="panel-bench" role="tabpanel" aria-labelledby="tab-bench" hidden="until-found">
+        <div class="panel-body">
+          <section class="card chart-card" aria-labelledby="overview-chart-title">
+            <h2 id="overview-chart-title">All 20 Scenarios: Input Tokens by Strategy</h2>
+            <p class="card-hint">Click any scenario in the table or picker above to inspect its full trace. Tokenizer: <code id="tokenizer-label">--</code>.</p>
+            <div id="overview-bar-chart" class="svg-host"></div>
+          </section>
+
+          <section class="card" aria-labelledby="bench-table-caption">
+            <p id="sort-status" class="visually-hidden" role="status" aria-live="polite"></p>
+            <div tabindex="0" role="region" aria-labelledby="bench-table-caption" class="table-wrapper">
+              <table id="bench-table" class="data-table">
+                <caption id="bench-table-caption">20-Scenario Token Efficiency &amp; Quality Benchmark</caption>
+                <thead>
+                  <tr>
+                    <th scope="col" data-type="text"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">Scenario <span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" data-type="text"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">Category <span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">Full Replay Tok <span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">Sliding Win Tok <span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">Meko Tok <span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">Saved % <span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">SW Quality <span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">Meko Quality <span class="sort-icon" aria-hidden="true"></span></button></th>
+                    <th scope="col" data-type="number"><button type="button" commandfor="bench-table" command="--sort" aria-description="Sortable">Audit Events <span class="sort-icon" aria-hidden="true"></span></button></th>
+                  </tr>
+                </thead>
+                <tbody id="bench-tbody"></tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="card methodology-card" aria-labelledby="method-title">
+            <h3 id="method-title">Methodology &amp; Live Meko Cloud MCP Config</h3>
+            <p class="muted">
+              All 20 scenarios run deterministically across <code>full_replay</code>, <code>sliding_window</code> (last 5 turns, 950 token cap),
+              and <code>meko</code> (typed namespaces, BM25 + authority ranking, 420/480/420 per-agent budgets).
+              Quality score weights policy recall (40%), root-cause fact recall (25%), contradiction detection (20%), and action match (15%).
+              Cost uses an illustrative $3/M input and $15/M output rate matching the ContextCon playground.
+              Latency measures local SQLite retrieval overhead; with remote LLM APIs, sending ~10.5x fewer input tokens lowers TTFT and spend.
+            </p>
+            <pre class="code-block"><code>export MEKO_BACKEND=mcp
+export MEKO_MCP_URL=https://mcp.mekodata.ai/mcp
+export MEKO_API_URL=https://api.mekodata.ai/api/v1
+export MEKO_API_KEY="your_meko_api_key"
+export MEKO_DATAPACK_ID="your_datapack_id"
+python3 -m meko_context.cli config</code></pre>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <p>Built for <strong>ContextCon: Remember Everything</strong> (Meko by YugabyteDB &times; HackerEarth). MIT Licensed. Zero external CDNs.</p>
+      <p class="mono" id="footer-meta">--</p>
+    </div>
+  </footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

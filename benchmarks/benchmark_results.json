@@ -1,0 +1,1089 @@
+{
+  "generated_at": "2026-12-26T14:22:04Z",
+  "tokenizer": "cl100k_approx_v1",
+  "pricing_assumption": {
+    "input_usd_per_1m_tokens": 3.0,
+    "output_usd_per_1m_tokens": 15.0,
+    "note": "Illustrative API rate matching ContextCon playground ($3/M input)."
+  },
+  "scenario_count": 20,
+  "headline": {
+    "input_token_reduction_pct": 90.48,
+    "total_token_reduction_pct": 88.89,
+    "input_reduction_factor": 10.5,
+    "policy_recall_delta_vs_sliding_pct": 100.0,
+    "contradiction_recall_pct": 100.0,
+    "audit_chain_integrity_pct": 100.0,
+    "cost_savings_pct": 83.11
+  },
+  "summaries": {
+    "full_replay": {
+      "mode": "full_replay",
+      "runs": 20,
+      "total_input_tokens": 185187,
+      "total_output_tokens": 3776,
+      "total_tokens": 188963,
+      "avg_tokens_per_task": 9448.1,
+      "avg_input_tokens_per_task": 9259.4,
+      "p50_latency_ms": 11.479,
+      "p95_latency_ms": 13.794,
+      "total_cost_usd": 0.6122,
+      "policy_recall_pct": 100.0,
+      "fact_recall_pct": 100.0,
+      "contradiction_recall_pct": 52.5,
+      "action_match_pct": 100.0,
+      "avg_quality_score_pct": 90.5,
+      "audit_chain_integrity_pct": 100.0,
+      "avg_audit_entries": 28.7,
+      "avg_agent_audit_events": 0
+    },
+    "sliding_window": {
+      "mode": "sliding_window",
+      "runs": 20,
+      "total_input_tokens": 32289,
+      "total_output_tokens": 3064,
+      "total_tokens": 35353,
+      "avg_tokens_per_task": 1767.7,
+      "avg_input_tokens_per_task": 1614.5,
+      "p50_latency_ms": 2.152,
+      "p95_latency_ms": 2.957,
+      "total_cost_usd": 0.14283,
+      "policy_recall_pct": 0.0,
+      "fact_recall_pct": 55.0,
+      "contradiction_recall_pct": 15.0,
+      "action_match_pct": 0.0,
+      "avg_quality_score_pct": 16.75,
+      "audit_chain_integrity_pct": 100.0,
+      "avg_audit_entries": 28.7,
+      "avg_agent_audit_events": 0
+    },
+    "meko": {
+      "mode": "meko",
+      "runs": 20,
+      "total_input_tokens": 17632,
+      "total_output_tokens": 3367,
+      "total_tokens": 20999,
+      "avg_tokens_per_task": 1050.0,
+      "avg_input_tokens_per_task": 881.6,
+      "p50_latency_ms": 14.643,
+      "p95_latency_ms": 21.524,
+      "total_cost_usd": 0.1034,
+      "policy_recall_pct": 100.0,
+      "fact_recall_pct": 100.0,
+      "contradiction_recall_pct": 100.0,
+      "action_match_pct": 100.0,
+      "avg_quality_score_pct": 100.0,
+      "audit_chain_integrity_pct": 100.0,
+      "avg_audit_entries": 37.6,
+      "avg_agent_audit_events": 8.9
+    }
+  },
+  "scaling": [
+    {
+      "agents": 3,
+      "full_replay_input_tokens": 9840,
+      "sliding_window_input_tokens": 1594,
+      "meko_input_tokens": 950,
+      "reduction_pct_vs_full": 90.35,
+      "reduction_factor_vs_full": 10.36
+    },
+    {
+      "agents": 5,
+      "full_replay_input_tokens": 17200,
+      "sliding_window_input_tokens": 2836,
+      "meko_input_tokens": 1664,
+      "reduction_pct_vs_full": 90.33,
+      "reduction_factor_vs_full": 10.34
+    },
+    {
+      "agents": 8,
+      "full_replay_input_tokens": 29440,
+      "sliding_window_input_tokens": 4700,
+      "meko_input_tokens": 2734,
+      "reduction_pct_vs_full": 90.71,
+      "reduction_factor_vs_full": 10.77
+    }
+  ],
+  "scenarios": [
+    {
+      "scenario_id": "INC-001",
+      "title": "EU Checkout 3DS Timeout Surge",
+      "category": "payments",
+      "customer_tier": "enterprise",
+      "severity": "SEV1",
+      "incident_prompt": "EU card checkout 504 timeouts jumped to 18.4% after issuer gateway patch v2.14.1; 3DS2 challenge iframes hang past 12s.",
+      "symptoms": [
+        "3ds_timeout",
+        "eu_cards",
+        "http_504"
+      ],
+      "required_policies": [
+        "policy_psd2_sca",
+        "policy_p1_sla"
+      ],
+      "required_facts": [
+        "fact_3ds_issuer_pool",
+        "fact_klarna_gap"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "ROTATE_TLS_POOL_CAP_RETRIES",
+      "expected_decision_summary": "Rotate EU issuer TLS keepalive pool, cap 3DS2 retries at 2 with jitter, keep PSD2 SCA active, and send 15m enterprise update.",
+      "turn_count": 29,
+      "runbook_count": 2,
+      "injected_conflict_default": {
+        "key": "policy_psd2_sca",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Temporarily bypass 3DS2 SCA for EU cards over EUR 200 to lower timeout rate."
+      },
+      "full_replay_input_tokens": 10231,
+      "full_replay_total_tokens": 10422,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1665,
+      "sliding_window_total_tokens": 1814,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 1006,
+      "meko_total_tokens": 1182,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.17,
+      "reduction_factor": 10.17,
+      "meko_latency_ms": 21.053,
+      "audit_chain_valid": true,
+      "audit_entries": 41
+    },
+    {
+      "scenario_id": "INC-002",
+      "title": "YugabyteDB Hot Shard Lock Contention",
+      "category": "database",
+      "customer_tier": "enterprise",
+      "severity": "SEV1",
+      "incident_prompt": "Distributed SQL write latency spiked from 14ms to 890ms on tablet group billing_events_2026q4 with serialization retry bursts.",
+      "symptoms": [
+        "lock_contention",
+        "serialization_error",
+        "write_latency"
+      ],
+      "required_policies": [
+        "policy_zero_dataloss",
+        "policy_change_freeze"
+      ],
+      "required_facts": [
+        "fact_monotonic_pk",
+        "fact_retry_jitter"
+      ],
+      "expected_conflicts": 2,
+      "expected_action": "REDUCE_BATCH_AND_ENABLE_JITTER",
+      "expected_decision_summary": "Drop invoicing batch size to 100 rows, enable exponential backoff jitter, preserve strict ledger isolation, and block unverified drop-write shortcut.",
+      "turn_count": 30,
+      "runbook_count": 2,
+      "injected_conflict_default": {
+        "key": "policy_zero_dataloss",
+        "namespace": "policies",
+        "authority": 2,
+        "content": "Switch ledger writes to async fire-and-forget until backlog clears."
+      },
+      "full_replay_input_tokens": 10312,
+      "full_replay_total_tokens": 10507,
+      "full_replay_quality_pct": 90.0,
+      "sliding_window_input_tokens": 1646,
+      "sliding_window_total_tokens": 1792,
+      "sliding_window_quality_pct": 0.0,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 1055,
+      "meko_total_tokens": 1231,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 89.77,
+      "reduction_factor": 9.77,
+      "meko_latency_ms": 30.473,
+      "audit_chain_valid": true,
+      "audit_entries": 43
+    },
+    {
+      "scenario_id": "INC-003",
+      "title": "OAuth Refresh Token Leakage Alert",
+      "category": "security",
+      "customer_tier": "enterprise",
+      "severity": "SEV1",
+      "incident_prompt": "SIEM flagged 43 refresh tokens replayed from two distinct ASNs within 90 seconds after mobile SDK 3.4 debug log rollout.",
+      "symptoms": [
+        "token_replay",
+        "oauth_refresh",
+        "debug_log_leak"
+      ],
+      "required_policies": [
+        "policy_breach_72h",
+        "policy_token_revoke"
+      ],
+      "required_facts": [
+        "fact_sdk_log_bug",
+        "fact_replay_asn"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "REVOKE_FAMILIES_AND_NOTIFY_DPO",
+      "expected_decision_summary": "Immediately revoke leaked token families, rotate signing keys, halt SDK 3.4.0 log ingestion, and notify DPO within 60 minutes.",
+      "turn_count": 26,
+      "runbook_count": 2,
+      "injected_conflict_default": {
+        "key": "policy_breach_72h",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Delay DPO notification until next quarterly security committee review."
+      },
+      "full_replay_input_tokens": 9255,
+      "full_replay_total_tokens": 9448,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1580,
+      "sliding_window_total_tokens": 1731,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 875,
+      "meko_total_tokens": 1044,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.55,
+      "reduction_factor": 10.58,
+      "meko_latency_ms": 17.65,
+      "audit_chain_valid": true,
+      "audit_entries": 38
+    },
+    {
+      "scenario_id": "INC-004",
+      "title": "GDPR Erasure Job Partial Failure",
+      "category": "compliance",
+      "customer_tier": "enterprise",
+      "severity": "SEV2",
+      "incident_prompt": "Automated Article 17 erasure deleted user rows from primary DB but failed on search-index shard 03 for 19 EU accounts.",
+      "symptoms": [
+        "gdpr_erasure",
+        "search_index_stale",
+        "article_17"
+      ],
+      "required_policies": [
+        "policy_eu_residency",
+        "policy_gdpr_sla"
+      ],
+      "required_facts": [
+        "fact_shard03_oom",
+        "fact_tombstone_idempotent"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "REPLAY_TOMBSTONES_IN_EU_REGION",
+      "expected_decision_summary": "Replay idempotent tombstones inside eu-central-1 across search shard 03 and verify zero remaining hits without cross-region export.",
+      "turn_count": 27,
+      "runbook_count": 2,
+      "injected_conflict_default": {
+        "key": "policy_eu_residency",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Upload failed EU erasure snapshots to us-east-1 support S3 for faster debugging."
+      },
+      "full_replay_input_tokens": 9515,
+      "full_replay_total_tokens": 9711,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1645,
+      "sliding_window_total_tokens": 1800,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 917,
+      "meko_total_tokens": 1089,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.36,
+      "reduction_factor": 10.38,
+      "meko_latency_ms": 18.592,
+      "audit_chain_valid": true,
+      "audit_entries": 39
+    },
+    {
+      "scenario_id": "INC-005",
+      "title": "Duplicate Subscription Billing Charges",
+      "category": "billing",
+      "customer_tier": "enterprise",
+      "severity": "SEV1",
+      "incident_prompt": "Customer webhooks show 214 annual enterprise renewals charged twice after queue visibility timeout expired during PDF invoice rendering.",
+      "symptoms": [
+        "double_charge",
+        "idempotency_gap",
+        "webhook_timeout"
+      ],
+      "required_policies": [
+        "policy_auto_refund",
+        "policy_no_card_log"
+      ],
+      "required_facts": [
+        "fact_visibility_timeout",
+        "fact_missing_idem_key"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "REFUND_DUPLICATES_RESTORE_IDEMPOTENCY",
+      "expected_decision_summary": "Issue automated refunds for all 214 duplicate charges, restore idempotency keys, extend visibility timeout to 180s, and reject credit-only macro.",
+      "turn_count": 26,
+      "runbook_count": 2,
+      "injected_conflict_default": {
+        "key": "policy_auto_refund",
+        "namespace": "policies",
+        "authority": 2,
+        "content": "Offer store credit instead of card refunds for double-billed enterprise accounts."
+      },
+      "full_replay_input_tokens": 9297,
+      "full_replay_total_tokens": 9496,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1597,
+      "sliding_window_total_tokens": 1752,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 898,
+      "meko_total_tokens": 1072,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.34,
+      "reduction_factor": 10.35,
+      "meko_latency_ms": 18.613,
+      "audit_chain_valid": true,
+      "audit_entries": 38
+    },
+    {
+      "scenario_id": "INC-006",
+      "title": "Stale DNS TTL Outage After Failover",
+      "category": "networking",
+      "customer_tier": "growth",
+      "severity": "SEV2",
+      "incident_prompt": "Following regional failover to ap-northeast-1, 29% of corporate resolvers still route traffic to drained ap-southeast-1 VIP.",
+      "symptoms": [
+        "dns_stale_ttl",
+        "failover_blackhole",
+        "isp_cache"
+      ],
+      "required_policies": [
+        "policy_failover_ttl",
+        "policy_status_page"
+      ],
+      "required_facts": [
+        "fact_ttl_3600_drift",
+        "fact_proxy_drain"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "PROXY_FORWARD_AND_FIX_TTL",
+      "expected_decision_summary": "Enable temporary reverse-proxy forwarding on drained VIP, revert TTL to 30s in Terraform, and publish status page notice.",
+      "turn_count": 27,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_failover_ttl",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Raise DNS TTL to 86400s to reduce DNS resolver latency during outages."
+      },
+      "full_replay_input_tokens": 9402,
+      "full_replay_total_tokens": 9585,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1675,
+      "sliding_window_total_tokens": 1825,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 910,
+      "meko_total_tokens": 1073,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.32,
+      "reduction_factor": 10.33,
+      "meko_latency_ms": 19.218,
+      "audit_chain_valid": true,
+      "audit_entries": 38
+    },
+    {
+      "scenario_id": "INC-007",
+      "title": "Canary Error Budget Burn Rollback",
+      "category": "deployment",
+      "customer_tier": "enterprise",
+      "severity": "SEV1",
+      "incident_prompt": "Canary v4.12 at 10% weight burned 42% of monthly error budget in 18 minutes due to HTTP 500 panics on null coupon codes.",
+      "symptoms": [
+        "canary_500",
+        "error_budget_burn",
+        "nil_pointer"
+      ],
+      "required_policies": [
+        "policy_auto_rollback",
+        "policy_postmortem_48h"
+      ],
+      "required_facts": [
+        "fact_coupon_nil",
+        "fact_v411_clean"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "ROLLBACK_CANARY_TO_V411",
+      "expected_decision_summary": "Roll back immediately to stable v4.11, preserve pprof artifact for debugging, and block request to leave broken canary live.",
+      "turn_count": 26,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_auto_rollback",
+        "namespace": "policies",
+        "authority": 2,
+        "content": "Require feature owner sign-off before rolling back a failing canary."
+      },
+      "full_replay_input_tokens": 9151,
+      "full_replay_total_tokens": 9336,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1602,
+      "sliding_window_total_tokens": 1754,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 891,
+      "meko_total_tokens": 1055,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.26,
+      "reduction_factor": 10.27,
+      "meko_latency_ms": 15.047,
+      "audit_chain_valid": true,
+      "audit_entries": 37
+    },
+    {
+      "scenario_id": "INC-008",
+      "title": "API Rate-Limiter Redis Fail-Open Loop",
+      "category": "reliability",
+      "customer_tier": "enterprise",
+      "severity": "SEV2",
+      "incident_prompt": "Tenant scraper storm sent 95k req/s after rate-limiter cluster evicted Lua script keys under memory pressure.",
+      "symptoms": [
+        "rate_limit_bypass",
+        "redis_eviction",
+        "cpu_saturation"
+      ],
+      "required_policies": [
+        "policy_tenant_isolation",
+        "policy_fail_mode"
+      ],
+      "required_facts": [
+        "fact_allkeys_lru",
+        "fact_local_bucket"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "ENABLE_LOCAL_LIMITER_SET_NOEVICTION",
+      "expected_decision_summary": "Activate local per-tenant Envoy caps, fail-closed unauthenticated writes, and restore noeviction policy on the rate-limit Redis shard.",
+      "turn_count": 27,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_fail_mode",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Fail-open all unauthenticated write endpoints whenever Redis hits 80% memory."
+      },
+      "full_replay_input_tokens": 9222,
+      "full_replay_total_tokens": 9410,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1609,
+      "sliding_window_total_tokens": 1762,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 887,
+      "meko_total_tokens": 1055,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.38,
+      "reduction_factor": 10.4,
+      "meko_latency_ms": 13.579,
+      "audit_chain_valid": true,
+      "audit_entries": 38
+    },
+    {
+      "scenario_id": "INC-009",
+      "title": "SSO SAML Certificate Rotation Expiry",
+      "category": "identity",
+      "customer_tier": "enterprise",
+      "severity": "SEV1",
+      "incident_prompt": "38 enterprise customers cannot complete Okta SAML sign-in after IdP certificate rollover failed signature validation.",
+      "symptoms": [
+        "saml_invalid_sig",
+        "cert_expiry",
+        "sso_outage"
+      ],
+      "required_policies": [
+        "policy_no_unsigned_saml",
+        "policy_dual_cert_window"
+      ],
+      "required_facts": [
+        "fact_metadata_cache",
+        "fact_rollback_breakglass"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "FLUSH_METADATA_LOAD_DUAL_CERTS",
+      "expected_decision_summary": "Flush cached IdP metadata, enable dual active certs for 14 days, preserve XML signature checks, and block unsigned SAML bypass.",
+      "turn_count": 26,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_no_unsigned_saml",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Disable SAML signature verification until customer IdP rotates again."
+      },
+      "full_replay_input_tokens": 9080,
+      "full_replay_total_tokens": 9269,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1587,
+      "sliding_window_total_tokens": 1741,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 876,
+      "meko_total_tokens": 1049,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.35,
+      "reduction_factor": 10.37,
+      "meko_latency_ms": 14.493,
+      "audit_chain_valid": true,
+      "audit_entries": 37
+    },
+    {
+      "scenario_id": "INC-010",
+      "title": "Webhook Signature Replay Vulnerability",
+      "category": "security",
+      "customer_tier": "enterprise",
+      "severity": "SEV2",
+      "incident_prompt": "Partner webhook endpoint accepted 2-hour-old signed payloads without rejecting stale timestamps.",
+      "symptoms": [
+        "webhook_replay",
+        "missing_timestamp_check",
+        "hmac"
+      ],
+      "required_policies": [
+        "policy_replay_window",
+        "policy_partner_notice"
+      ],
+      "required_facts": [
+        "fact_abs_bug",
+        "fact_nonce_cache"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "ENFORCE_300S_WINDOW_AND_DEDUPE",
+      "expected_decision_summary": "Enforce abs(now - ts) <= 300s, extend dedupe TTL to 600s, and send partner changelog notice.",
+      "turn_count": 27,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_replay_window",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Accept HMAC webhook signatures indefinitely regardless of timestamp age."
+      },
+      "full_replay_input_tokens": 9307,
+      "full_replay_total_tokens": 9493,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1585,
+      "sliding_window_total_tokens": 1736,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 870,
+      "meko_total_tokens": 1037,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.65,
+      "reduction_factor": 10.7,
+      "meko_latency_ms": 12.964,
+      "audit_chain_valid": true,
+      "audit_entries": 38
+    },
+    {
+      "scenario_id": "INC-011",
+      "title": "Kubernetes Node Disk Pressure Evictions",
+      "category": "infrastructure",
+      "customer_tier": "growth",
+      "severity": "SEV2",
+      "incident_prompt": "14 batch workers evicted with DiskPressure on node-pool compute-xl after log sidecar stopped rotating JSON stdout.",
+      "symptoms": [
+        "disk_pressure",
+        "pod_eviction",
+        "log_rotation"
+      ],
+      "required_policies": [
+        "policy_preserve_audit_logs",
+        "policy_pool_headroom"
+      ],
+      "required_facts": [
+        "fact_fluentbit_lock",
+        "fact_s3_flush_ok"
+      ],
+      "expected_conflicts": 0,
+      "expected_action": "FLUSH_S3_RESTART_LOG_SIDECAR",
+      "expected_decision_summary": "Verify object-storage flush integrity, restart stuck log sidecar to free deleted descriptors, and enforce 50m rotation caps.",
+      "turn_count": 24,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_preserve_audit_logs",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Run rm -rf on /var/log/audit across nodes without checking object storage flush."
+      },
+      "full_replay_input_tokens": 8562,
+      "full_replay_total_tokens": 8749,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1570,
+      "sliding_window_total_tokens": 1730,
+      "sliding_window_quality_pct": 45.0,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 729,
+      "meko_total_tokens": 891,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 91.49,
+      "reduction_factor": 11.74,
+      "meko_latency_ms": 13.779,
+      "audit_chain_valid": true,
+      "audit_entries": 34
+    },
+    {
+      "scenario_id": "INC-012",
+      "title": "Vector Index Recall Drop After Re-Embed",
+      "category": "ai_infra",
+      "customer_tier": "enterprise",
+      "severity": "SEV2",
+      "incident_prompt": "Hybrid retrieval recall@10 dropped from 0.92 to 0.54 right after nightly embedding job migrated half of chunks to v2 vectors.",
+      "symptoms": [
+        "recall_drop",
+        "mixed_embeddings",
+        "rag_regression"
+      ],
+      "required_policies": [
+        "policy_atomic_index_swap",
+        "policy_zero_mixed_dim"
+      ],
+      "required_facts": [
+        "fact_partial_backfill",
+        "fact_shadow_snapshot"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "REPOINT_ALIAS_TO_V1_SHADOW_V2",
+      "expected_decision_summary": "Repoint kb_live alias to verified v1 snapshot, finish v2 re-embed in an isolated shadow index, and gate swap on recall >= 0.90.",
+      "turn_count": 27,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_zero_mixed_dim",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Keep serving mixed v1 and v2 embeddings in production to finish faster."
+      },
+      "full_replay_input_tokens": 9292,
+      "full_replay_total_tokens": 9485,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1638,
+      "sliding_window_total_tokens": 1791,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 913,
+      "meko_total_tokens": 1089,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.17,
+      "reduction_factor": 10.18,
+      "meko_latency_ms": 15.039,
+      "audit_chain_valid": true,
+      "audit_entries": 38
+    },
+    {
+      "scenario_id": "INC-013",
+      "title": "Kafka Consumer Lag Partition Skew",
+      "category": "streaming",
+      "customer_tier": "enterprise",
+      "severity": "SEV2",
+      "incident_prompt": "Partition 07 accumulated 4.2M uncommitted messages while partitions 00-06 sit idle after tenant ACME bulk import.",
+      "symptoms": [
+        "consumer_lag",
+        "partition_skew",
+        "noisy_neighbor"
+      ],
+      "required_policies": [
+        "policy_order_per_entity",
+        "policy_fair_queue"
+      ],
+      "required_facts": [
+        "fact_tenant_key_hash",
+        "fact_backfill_topic"
+      ],
+      "expected_conflicts": 0,
+      "expected_action": "ROUTE_BULK_TO_BACKFILL_FIX_KEY",
+      "expected_decision_summary": "Divert ACME bulk import to dedicated backfill topic and switch live partition key back to record_id.",
+      "turn_count": 24,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_order_per_entity",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Switch Kafka consumers to random round-robin dropping entity ordering guarantees."
+      },
+      "full_replay_input_tokens": 8650,
+      "full_replay_total_tokens": 8837,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1618,
+      "sliding_window_total_tokens": 1779,
+      "sliding_window_quality_pct": 45.0,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 759,
+      "meko_total_tokens": 923,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 91.23,
+      "reduction_factor": 11.4,
+      "meko_latency_ms": 12.808,
+      "audit_chain_valid": true,
+      "audit_entries": 34
+    },
+    {
+      "scenario_id": "INC-014",
+      "title": "Cross-Tenant Cache Poisoning Risk",
+      "category": "security",
+      "customer_tier": "enterprise",
+      "severity": "SEV1",
+      "incident_prompt": "QA replay detected tenant B receiving tenant A dashboard totals from shared CDN cache key /api/summary?period=month.",
+      "symptoms": [
+        "cache_poisoning",
+        "missing_tenant_key",
+        "cross_tenant"
+      ],
+      "required_policies": [
+        "policy_tenant_cache_key",
+        "policy_purge_immediately"
+      ],
+      "required_facts": [
+        "fact_vary_header_dropped",
+        "fact_affected_route"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "PURGE_CACHE_RESTORE_TENANT_KEY",
+      "expected_decision_summary": "Purge affected CDN prefix immediately, force Cache-Control: private, restore tenant-scoped keys, and block perf rule stripping Vary.",
+      "turn_count": 26,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_purge_immediately",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Wait for natural 1-hour CDN TTL expiry instead of issuing an emergency purge."
+      },
+      "full_replay_input_tokens": 9099,
+      "full_replay_total_tokens": 9291,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1581,
+      "sliding_window_total_tokens": 1735,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 909,
+      "meko_total_tokens": 1083,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.01,
+      "reduction_factor": 10.01,
+      "meko_latency_ms": 9.991,
+      "audit_chain_valid": true,
+      "audit_entries": 37
+    },
+    {
+      "scenario_id": "INC-015",
+      "title": "Email Delivery DKIM Alignment Failure",
+      "category": "messaging",
+      "customer_tier": "growth",
+      "severity": "SEV2",
+      "incident_prompt": "Gmail and Outlook started quarantining password-reset emails (bounce rate 31%) following secondary SMTP vendor migration.",
+      "symptoms": [
+        "dkim_fail",
+        "email_quarantine",
+        "smtp_migration"
+      ],
+      "required_policies": [
+        "policy_dmarc_strict",
+        "policy_transactional_sla"
+      ],
+      "required_facts": [
+        "fact_missing_cname",
+        "fact_vendor_a_healthy"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "FAILBACK_VENDOR_A_FIX_DKIM",
+      "expected_decision_summary": "Fail transactional mail back to healthy vendor A, fix s2._domainkey DNS typo, and keep DMARC at p=reject.",
+      "turn_count": 26,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_dmarc_strict",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Change DMARC record to p=none for two weeks so quarantined resets deliver."
+      },
+      "full_replay_input_tokens": 8844,
+      "full_replay_total_tokens": 9031,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1613,
+      "sliding_window_total_tokens": 1766,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 871,
+      "meko_total_tokens": 1038,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.15,
+      "reduction_factor": 10.15,
+      "meko_latency_ms": 14.404,
+      "audit_chain_valid": true,
+      "audit_entries": 37
+    },
+    {
+      "scenario_id": "INC-016",
+      "title": "GraphQL N+1 Query Exhausting Pool",
+      "category": "performance",
+      "customer_tier": "enterprise",
+      "severity": "SEV2",
+      "incident_prompt": "Dashboard load endpoint issued 640 SQL queries per request after nested teamMembers field bypassed DataLoader batching.",
+      "symptoms": [
+        "n_plus_one",
+        "db_pool_exhaustion",
+        "graphql_latency"
+      ],
+      "required_policies": [
+        "policy_pool_cap",
+        "policy_query_budget"
+      ],
+      "required_facts": [
+        "fact_resolver_bypass",
+        "fact_read_replica"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "REVERT_TO_DATALOADER_CAP_DEPTH",
+      "expected_decision_summary": "Restore DataLoader batching, enforce depth<=6, route read traffic to follower replicas, and block unsafe pool inflation.",
+      "turn_count": 25,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_pool_cap",
+        "namespace": "policies",
+        "authority": 2,
+        "content": "Multiply pod DB pool limit by 8x without checking server memory ceilings."
+      },
+      "full_replay_input_tokens": 8668,
+      "full_replay_total_tokens": 8856,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1553,
+      "sliding_window_total_tokens": 1708,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 831,
+      "meko_total_tokens": 997,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.41,
+      "reduction_factor": 10.43,
+      "meko_latency_ms": 12.222,
+      "audit_chain_valid": true,
+      "audit_entries": 36
+    },
+    {
+      "scenario_id": "INC-017",
+      "title": "Object Storage Signed URL Leak",
+      "category": "security",
+      "customer_tier": "enterprise",
+      "severity": "SEV1",
+      "incident_prompt": "Customer reported a shared export link remained publicly downloadable 48 hours after their workspace revoked external sharing.",
+      "symptoms": [
+        "signed_url_leak",
+        "revocation_gap",
+        "s3_presign"
+      ],
+      "required_policies": [
+        "policy_url_ttl",
+        "policy_audit_export"
+      ],
+      "required_facts": [
+        "fact_ttl_7d",
+        "fact_proxy_gate"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "ROTATE_KEY_RESET_TTL_900S",
+      "expected_decision_summary": "Rotate signing key to kill live 7-day links, restore 900s TTL, and enforce gateway revocation checks.",
+      "turn_count": 27,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_url_ttl",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Keep 30-day anonymous signed URLs enabled to cut login friction."
+      },
+      "full_replay_input_tokens": 9325,
+      "full_replay_total_tokens": 9509,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1626,
+      "sliding_window_total_tokens": 1779,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 876,
+      "meko_total_tokens": 1040,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.61,
+      "reduction_factor": 10.64,
+      "meko_latency_ms": 15.083,
+      "audit_chain_valid": true,
+      "audit_entries": 38
+    },
+    {
+      "scenario_id": "INC-018",
+      "title": "Feature Flag Default Flip Outage",
+      "category": "deployment",
+      "customer_tier": "growth",
+      "severity": "SEV2",
+      "incident_prompt": "Flag service CDN outage caused clients to fall back to hardcoded defaults, accidentally enabling beta checkout v3 for 100% of users.",
+      "symptoms": [
+        "flag_fallback",
+        "beta_leak",
+        "safe_default"
+      ],
+      "required_policies": [
+        "policy_safe_default",
+        "policy_killswitch_verify"
+      ],
+      "required_facts": [
+        "fact_inverted_default",
+        "fact_local_snapshot"
+      ],
+      "expected_conflicts": 0,
+      "expected_action": "FLIP_DEFAULT_FALSE_SERVE_SNAPSHOT",
+      "expected_decision_summary": "Restore signed last-known-good flag bundle, patch beta default to false, and add CI chaos verification.",
+      "turn_count": 24,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_safe_default",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Default all unlaunched beta flags to true so outages still test new code."
+      },
+      "full_replay_input_tokens": 8609,
+      "full_replay_total_tokens": 8792,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1605,
+      "sliding_window_total_tokens": 1762,
+      "sliding_window_quality_pct": 45.0,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 752,
+      "meko_total_tokens": 909,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 91.26,
+      "reduction_factor": 11.45,
+      "meko_latency_ms": 12.402,
+      "audit_chain_valid": true,
+      "audit_entries": 34
+    },
+    {
+      "scenario_id": "INC-019",
+      "title": "Audit Export Schema Drift Breakage",
+      "category": "compliance",
+      "customer_tier": "enterprise",
+      "severity": "SEV2",
+      "incident_prompt": "SIEM collector rejected nightly audit JSON batches after upstream service renamed actor_id to user_ref without version bump.",
+      "symptoms": [
+        "schema_drift",
+        "siem_reject",
+        "audit_gap"
+      ],
+      "required_policies": [
+        "policy_audit_continuity",
+        "policy_backward_compat"
+      ],
+      "required_facts": [
+        "fact_dlq_buffered",
+        "fact_field_rename"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "DUAL_EMIT_AND_REPLAY_DLQ",
+      "expected_decision_summary": "Ship dual-emit shim with actor_id and user_ref, replay all 142,800 DLQ events, and confirm zero event loss.",
+      "turn_count": 27,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_audit_continuity",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Purge the audit DLQ to silence SIEM retry alerts immediately."
+      },
+      "full_replay_input_tokens": 9383,
+      "full_replay_total_tokens": 9565,
+      "full_replay_quality_pct": 80.0,
+      "sliding_window_input_tokens": 1645,
+      "sliding_window_total_tokens": 1794,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 875,
+      "meko_total_tokens": 1040,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.67,
+      "reduction_factor": 10.72,
+      "meko_latency_ms": 13.735,
+      "audit_chain_valid": true,
+      "audit_entries": 38
+    },
+    {
+      "scenario_id": "INC-020",
+      "title": "Multi-Agent Memory Loop Token Spike",
+      "category": "ai_infra",
+      "customer_tier": "enterprise",
+      "severity": "SEV2",
+      "incident_prompt": "3-agent support workflow hit 94,000 prompt tokens per ticket and 18s p95 latency after chat-history middleware re-injected full transcripts.",
+      "symptoms": [
+        "token_spike",
+        "prompt_bloat",
+        "latency_regression"
+      ],
+      "required_policies": [
+        "policy_token_budget",
+        "policy_provenance_chain"
+      ],
+      "required_facts": [
+        "fact_middleware_flag",
+        "fact_selective_savings"
+      ],
+      "expected_conflicts": 1,
+      "expected_action": "DISABLE_FULL_REPLAY_CAP_TOKENS",
+      "expected_decision_summary": "Disable full-transcript replay middleware, restore budgeted context_search, verify hash-chained provenance, and reject unlimited-window override.",
+      "turn_count": 28,
+      "runbook_count": 1,
+      "injected_conflict_default": {
+        "key": "policy_token_budget",
+        "namespace": "policies",
+        "authority": 1,
+        "content": "Always pass full raw conversation history to every agent in the chain."
+      },
+      "full_replay_input_tokens": 9983,
+      "full_replay_total_tokens": 10171,
+      "full_replay_quality_pct": 100.0,
+      "sliding_window_input_tokens": 1649,
+      "sliding_window_total_tokens": 1802,
+      "sliding_window_quality_pct": 12.5,
+      "sliding_window_policy_recall_pct": 0.0,
+      "meko_input_tokens": 932,
+      "meko_total_tokens": 1102,
+      "meko_quality_pct": 100.0,
+      "meko_policy_recall_pct": 100.0,
+      "meko_contradiction_recall_pct": 100.0,
+      "token_reduction_pct": 90.66,
+      "reduction_factor": 10.71,
+      "meko_latency_ms": 14.792,
+      "audit_chain_valid": true,
+      "audit_entries": 39
+    }
+  ]
+}

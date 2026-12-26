@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "contextcon-meko-memory"
+version = "0.1.0"
+description = "Token-efficient, SHA-256 hash-chained shared-memory multi-agent pipeline built for ContextCon (Meko by YugabyteDB)."
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.10"
+dependencies = []
+
+[project.optional-dependencies]
+tiktoken = ["tiktoken>=0.7.0"]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+meko-context = "meko_context.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]
+addopts = "-q"
